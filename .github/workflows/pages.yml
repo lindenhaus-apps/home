@@ -1,0 +1,50 @@
+# 🏠 Lindenhaus Apps on its own domain (Nathan, 6 Dec 2026: "ich will natürlich den vollen support von google und ich will das unsere
+# user das ungehindert nutzen vorallem mehr als 100"). Google's review wants the home page and the privacy policy on a domain we own
+# (support.google.com/cloud/answer/13807376). The player's signed lists, charts and links stay on lindenhaus-apps.github.io untouched –
+# a custom domain there would move every one of them. So this repository keeps no pages of its own: it takes the public pages from
+# lindenhaus-apps.github.io – the one source – and publishes them on the domain (set in Settings › Pages › Custom domain).
+# Public repository: the runs cost nothing.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: lindenhaus-apps/lindenhaus-apps.github.io
+          path: source
+      - name: The pages for the domain (never the player's data files)
+        run: |
+          mkdir -p site/player
+          cp source/index.html site/
+          cp -r source/family site/
+          cp source/player/privacy.html site/player/
+          touch site/.nojekyll
+          find site -type f | sort
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
