@@ -42,6 +42,15 @@ jobs:
           cp -r source/family site/
           cp source/player/privacy.html site/player/
           touch site/.nojekyll
+          # 🔎 for Google Search Console (the domain property lindenhaus.app): the two apps' pages; the invitation links stay out
+          printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' \
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' \
+            '  <url><loc>https://lindenhaus.app/</loc></url>' \
+            '  <url><loc>https://lindenhaus.app/player/privacy.html</loc></url>' \
+            '  <url><loc>https://lindenhaus.app/family/</loc></url>' \
+            '  <url><loc>https://lindenhaus.app/family/privacy.html</loc></url>' \
+            '</urlset>' > site/sitemap.xml
+          printf '%s\n' 'User-agent: *' 'Disallow: /family/join/' 'Sitemap: https://lindenhaus.app/sitemap.xml' > site/robots.txt
           find site -type f | sort
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v5
